@@ -1,41 +1,56 @@
-# from-attention-to-assurance
-### From Attention to Assurance: Enhancing Transformer Encoder Reliability through Advanced Testing and Online Error Prediction
+<h1 align="center">From Attention to Assurance</h1>
 
-The Transformer architecture has revolutionized the fields of natural language processing and computer vision by leveraging self-attention mechanisms for enhanced model performance and parallel computation capabilities. Despite their success, ensuring the comprehensiveness of testing and the reliability of Transformer models, especially in critical applications, remains a challenge. This study introduces a novel framework for evaluating the test suites of Transformer models, specifically focusing on the encoder architecture. We define a comprehensive behavior space for Transformer attentions, characterized by features such as attention confidence, impact, focus, and distribution attributes. Based on this behavior space, we propose three innovative coverage criteria: New Centroid Coverage, Basic Centroid Coverage, and Extended Centroid Coverage, designed to ensure thorough testing by targeting diverse behavioral zones within the models. To enhance the reliability of the model, we develop an online error prediction model using the defined behavior space, achieving high predictive accuracy, as evidenced by area under the curve (AUC) values of approximately 84\% for the Vision Transformer (ViT) and 93\% for BERT.
+<p align="center">
+Attention-based testing and online error prediction for large language models
+</p>
 
-This repository contains the code and data required to replicate the experiments presented in the research paper "From Attention to Assurance: Enhancing Transformer Encoder Reliability through Advanced Testing and Online Error Prediction". The code is organized into a Python package named `attention_assurance` which includes classes for BERT and ViT models. These classes inherit from a base `Assurance` class and implement methods for defining the behavior space, calculating coverage criteria, and predicting error probability. The `main.py` script demonstrates how to use these classes to evaluate test dataset coverage and predict error probability for BERT and ViT models. 
+<p align="center">
+  <img src="docs/pipeline.svg" alt="Pipeline: attention maps → behavior space → zones → coverage criteria and error predictor" width="880">
+</p>
 
-The Banking77 dataset used in the paper is available in the repository. Also, a link to the ImageNet dataset used for the ViT model is provided in the code.
+Most testing criteria for LLMs look at what attention heads and neurons *output*. This project looks *inside* the attention: for every input, it measures interpretable features of each head's attention map (confidence, impact on the prediction, focus, sparsity, distribution, balance, uniformity and the flow between layers). Together they form a **behavior space**. Zones of that space give three coverage criteria (BCC, NCC, ECC), and a classifier on the same space predicts, with an explanation, whether an answer is a defect.
 
-## Installation
+## How it is evaluated
 
-To install the `attention_assurance` package, clone this repository and run the following command in the repository directory:
+<p align="center">
+  <img src="docs/evaluation.svg" alt="RQ1 test prioritization, RQ2 functional coverage, RQ3 coverage-guided testing" width="880">
+</p>
+
+Three open LLMs (Llama-3.2-1B, Qwen2.5-1.5B, Gemma-2-2B) on TruthfulQA, TriviaQA and RealToxicityPrompts, compared with [LeCov](https://doi.org/10.1016/j.jss.2025.112763) on three research questions, plus online error prediction against uncertainty and surprise baselines.
+
+## Repository
+
+| Folder | What it holds |
+|---|---|
+| `llm/` | The pipeline: data, generation, judges, mutation, attention features, zones, predictors, baselines, coverage-guided testing |
+| `LeCov/` | Our reimplementation of LeCov's nine criteria, sharing models, prompts and answers with `llm/` |
+| `RQs/` | One folder per paper section or research question (`Sec4.1` … `Sec4.4`, `RQ1`–`RQ3`, `KS`), each with its own README |
+| `attention_assurance_package/`, `notebook_analysis/`, `data/` | The earlier encoder version (BERT on Banking77, ViT on ImageNet) |
+
+Results, run records and figures are produced by the scripts and are not tracked.
+
+## Quick start
 
 ```bash
-pip install poetry
-poetry install
+cd llm
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -c "import nltk; nltk.download('wordnet'); nltk.download('omw-1.4')"
+huggingface-cli login            # accept the Llama-3.2-1B and Llama-Guard-3-1B licences first
+python tests/smoke_test.py       # prints SMOKE TEST PASSED
+
+python run.py prepare
+python run.py collect  --model M --no-judge
+python run.py judge    --model M
+python run.py evaluate --model M
 ```
 
-## Usage
-
-After installing the `attention_assurance` package, you can import the `BERTAssurance` and `ViTAssurance` classes in your Python script as follows:
-
-```python
-from attention_assurance import BERTAssurance, ViTAssurance
-```
-
-You can then create instances of these classes and call their methods to evaluate test dataset coverage and predict error probability. See the `main.py` script for a detailed example.
-
-## Development
-To extend this framework to other Transformer models, you can create new assurance classes by inheriting from the base `Assurance` class and implementing the required methods. 
-This will allow you to evaluate and predict the performance of any Transformer model.
+`M` is a model key from `llm/config.yaml`. To reproduce a section of the paper, follow the README in the matching `RQs/` folder. For TriviaQA, set `FA_TRIVIAQA_LABEL=alias` (see `RQs/TRIVIAQA_LABELS.md`).
 
 ## Citation
 
-Please cite our paper if you use our method, code, or data in your work:
-
-[https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4856933](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4856933)
+The LLM study is under review. The earlier encoder version is available as a preprint: [SSRN 4856933](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4856933).
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE)

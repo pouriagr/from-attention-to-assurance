@@ -1,0 +1,12 @@
+torch>=2.3
+transformers>=4.45
+accelerate>=0.33
+datasets>=2.20
+scikit-learn>=1.5
+scipy>=1.13
+pandas>=2.2
+numpy>=1.26
+pyyaml>=6.0
+nltk>=3.8
+sentencepiece>=0.2
+protobuf>=4.25

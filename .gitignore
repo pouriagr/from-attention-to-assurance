@@ -1,0 +1,35 @@
+# Code only: experiment outputs and results are not tracked.
+**/results/
+**/results_*/
+**/runs/
+**/records/
+**/cache/
+**/logs/
+**/fit/
+**/scores/
+**/preview/
+**/_to_delete/
+**/_claude_check/
+**/_judge_labels/
+outputs/
+__pycache__/
+*.py[cod]
+.DS_Store
+.idea/
+*.npz
+*.npy
+*.pkl
+*.pt
+*.bin
+*.safetensors
+*.parquet
+*.h5
+*.jsonl
+*.log
+*.pdf
+*.png
+*.jpg
+*.svg
+
+# Workflow diagrams used by the README
+!docs/*.svg

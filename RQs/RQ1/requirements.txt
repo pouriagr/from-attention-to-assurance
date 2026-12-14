@@ -1,0 +1,4 @@
+-r ../../llm/requirements.txt
+transformers>=4.51
+matplotlib>=3.8
+tabulate>=0.9

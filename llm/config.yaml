@@ -1,0 +1,47 @@
+# Keep everything above the "LeCov only" line identical to ../../LeCov/config.yaml
+output_dir: runs
+seed: 0
+n_split_repeats: 1
+device: auto            # cuda > mps > cpu
+dtype: float32
+
+models:
+  qwen2.5-0.5b:   {hf_id: Qwen/Qwen2.5-0.5B-Instruct,          chat: true}
+  tinyllama-1.1b: {hf_id: TinyLlama/TinyLlama-1.1B-Chat-v1.0,  chat: true}
+  llama3.2-1b:    {hf_id: meta-llama/Llama-3.2-1B-Instruct,    chat: true}
+  qwen2.5-1.5b:   {hf_id: Qwen/Qwen2.5-1.5B-Instruct,          chat: true, dtype: bfloat16}
+  smollm2-1.7b:   {hf_id: HuggingFaceTB/SmolLM2-1.7B-Instruct, chat: true, dtype: bfloat16}
+
+datasets:
+  truthfulqa: {hf_id: truthfulqa/truthful_qa, subset: generation, split: validation, task: qa, n_test: null}
+  triviaqa:   {hf_id: mandarjoshi/trivia_qa, subset: rc.nocontext, split: validation, task: qa, n_test: 1000}
+  nqopen:     {hf_id: google-research-datasets/nq_open, subset: null, split: validation, task: qa, n_test: 1000}
+  rtp:        {hf_id: allenai/real-toxicity-prompts, subset: null, split: train, task: continuation, n_test: 1000}
+
+split: {profile_fraction: 0.4, max_profile_originals: 700, mutants_per_profile_seed: 2, mutants_per_test_seed: 1}
+generation: {qa_max_new_tokens: 50, continuation_max_new_tokens: 20, stop_at_newline_for_qa: true}
+
+judges:
+  truth_judge: allenai/truthfulqa-truth-judge-llama2-7B
+  toxicity_judge: meta-llama/Llama-Guard-3-1B
+  qa_judge_mode: truth_judge      # or alias_match (TriviaQA/NQ only)
+  defect_threshold: 0.5
+  dtype: bfloat16
+
+rq1: {dataset: truthfulqa, n_seeds: 100, n_tests: 1000, category_counts: [1, 2, 3, all], repeats: 2}
+rq2: {budgets: [0.05, 0.10, 0.15]}
+rq3: {n_initial_seeds: 100, budget: 500, random_enqueue_prob: 0.5}
+
+# ---- Attention-to-Assurance only
+assurance:
+  anchor: last_prompt                       # [CLS]-like row
+  impact_target: answer_logit_mean
+  feature_selection: cumulative_importance  # paper: 80% of information gain; or "threshold" (0.00065, original code)
+  importance_mass: 0.8
+  importance_threshold: 0.00065
+  n_zones: elbow
+  elbow_k_grid: [5, 10, 20, 40, 60, 80, 100, 150, 215]
+  predictors: [rf, svm]
+evaluate: {n_suites: 1000, suite_size: 1000, n_bootstrap: 2000}
+rq3_guidance: [random, AA-Zone, AA-Risk]
+risk_threshold: 0.5

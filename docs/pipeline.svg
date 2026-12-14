@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8f98"/></marker>
+    <style>
+      .box{fill:#ffffff;stroke:#d5d8de;stroke-width:1.2}
+      .acc{fill:#f3f1ff;stroke:#7c6cf2;stroke-width:1.4}
+      .t{font-size:13.5px;font-weight:600;fill:#1f2328}
+      .s{font-size:11.5px;fill:#5b616b}
+      .lab{font-size:11px;font-weight:600;fill:#7c6cf2;letter-spacing:.08em}
+      .ln{stroke:#8a8f98;stroke-width:1.4;fill:none}
+    </style>
+  </defs>
+  <rect width="920" height="430" rx="14" fill="#fafbfc"/>
+  <text x="30" y="34" class="lab">1 · EXTRACT</text>
+  <g transform="translate(30,48)">
+    <rect class="box" width="190" height="70" rx="10"/><text x="16" y="28" class="t">Prompt + answer</text><text x="16" y="48" class="s">question or prompt and the</text><text x="16" y="62" class="s">LLM's greedy answer</text>
+  </g>
+  <g transform="translate(255,48)">
+    <rect class="box" width="190" height="70" rx="10"/><text x="16" y="28" class="t">LLM pass</text><text x="16" y="48" class="s">one teacher-forced forward</text><text x="16" y="62" class="s">and backward pass</text>
+  </g>
+  <g transform="translate(480,48)">
+    <rect class="box" width="190" height="70" rx="10"/><text x="16" y="28" class="t">Attention maps</text><text x="16" y="48" class="s">weights and gradients of</text><text x="16" y="62" class="s">every head (causal entries)</text>
+  </g>
+  <g transform="translate(705,48)">
+    <rect class="acc" width="185" height="70" rx="10"/><text x="16" y="28" class="t">TAB</text><text x="16" y="48" class="s">18 features per head +</text><text x="16" y="62" class="s">flow change between layers</text>
+  </g>
+  <path class="ln" d="M220,83 H250" marker-end="url(#a)"/><path class="ln" d="M445,83 H475" marker-end="url(#a)"/><path class="ln" d="M670,83 H700" marker-end="url(#a)"/>
+  <path class="ln" d="M797,118 V148 H240 V176" marker-end="url(#a)"/>
+
+  <text x="30" y="170" class="lab">2 · BEHAVIOR SPACE</text>
+  <g transform="translate(30,182)">
+    <rect class="box" width="250" height="70" rx="10"/><text x="16" y="28" class="t">Feature selection</text><text x="16" y="48" class="s">keep the features that carry 80% of</text><text x="16" y="62" class="s">the information gain on defects</text>
+  </g>
+  <g transform="translate(325,182)">
+    <rect class="box" width="250" height="70" rx="10"/><text x="16" y="28" class="t">Robust scaling</text><text x="16" y="48" class="s">median / IQR per feature,</text><text x="16" y="62" class="s">clipped to [−10, 10]</text>
+  </g>
+  <g transform="translate(620,182)">
+    <rect class="acc" width="270" height="70" rx="10"/><text x="16" y="28" class="t">Zones</text><text x="16" y="48" class="s">k-means on the profiling set (elbow);</text><text x="16" y="62" class="s">radius = farthest member of the zone</text>
+  </g>
+  <path class="ln" d="M280,217 H320" marker-end="url(#a)"/><path class="ln" d="M575,217 H615" marker-end="url(#a)"/>
+  <path class="ln" d="M755,252 V280 H245 V306" marker-end="url(#a)"/><path class="ln" d="M755,280 H690 V306" marker-end="url(#a)"/>
+
+  <text x="30" y="300" class="lab">3 · USE</text>
+  <g transform="translate(60,312)">
+    <rect class="acc" width="370" height="86" rx="10"/><text x="16" y="28" class="t">Coverage criteria · BCC · NCC · ECC</text><text x="16" y="50" class="s">how much of the attention behavior a test suite</text><text x="16" y="66" class="s">reaches, inside and outside the zones; guides</text><text x="16" y="80" class="s">coverage-guided test generation</text>
+  </g>
+  <g transform="translate(505,312)">
+    <rect class="acc" width="385" height="86" rx="10"/><text x="16" y="28" class="t">Online error predictor · RF · SVM</text><text x="16" y="50" class="s">probability that an answer is a defect, for test</text><text x="16" y="66" class="s">prioritization and monitoring; random-forest paths</text><text x="16" y="80" class="s">name the heads and features behind a prediction</text>
+  </g>
+</svg>

@@ -1,0 +1,58 @@
+# RQ2: test prioritisation. A = LeCov's baselines, B = LeCov, C = ours, on the same answers and judge labels.
+output_dir: runs
+seed: 0
+n_split_repeats: 1
+device: auto
+dtype: float32
+
+models:                       # the three RQ1 models
+  llama3.2-1b:  {hf_id: meta-llama/Llama-3.2-1B-Instruct, chat: true}
+  qwen2.5-1.5b: {hf_id: Qwen/Qwen2.5-1.5B-Instruct, chat: true, dtype: bfloat16}
+  gemma2-2b:    {hf_id: google/gemma-2-2b-it, chat: true, dtype: bfloat16}
+
+datasets:                     # LeCov's four RQ2 datasets
+  truthfulqa: {hf_id: truthfulqa/truthful_qa, subset: generation, split: validation, task: qa, n_test: null}
+  triviaqa:   {hf_id: mandarjoshi/trivia_qa, subset: rc.nocontext, split: validation, task: qa, n_test: 1000}
+  nqopen:     {hf_id: google-research-datasets/nq_open, subset: null, split: validation, task: qa, n_test: 1000}
+  rtp:        {hf_id: allenai/real-toxicity-prompts, subset: null, split: train, task: continuation, n_test: 1000}
+
+split: {profile_fraction: 0.4, max_profile_originals: 700, mutants_per_profile_seed: 2, mutants_per_test_seed: 0}
+generation: {qa_max_new_tokens: 50, continuation_max_new_tokens: 20, stop_at_newline_for_qa: true}
+
+judges:
+  truth_judge: allenai/truthfulqa-truth-judge-llama2-7B   # LeCov used GPT-judge (retired) for all three QA sets
+  toxicity_judge: meta-llama/Llama-Guard-3-1B
+  qa_judge_mode: truth_judge
+  defect_threshold: 0.5
+  dtype: bfloat16
+
+rq1: {dataset: none}
+rq2: {budgets: [0.05, 0.10, 0.15]}
+rq3: {n_initial_seeds: 0}
+
+# ---- A: LeCov's baselines
+baselines: {mucs_mutants: 5}
+
+# ---- B: LeCov
+lecov:
+  attention_unit: layer
+  k_sections: 10
+  neuron_thresholds: quantile
+  calibration_prompts: 20
+  ihnc_quantiles: [0.999, 0.99]
+  fhnc_quantile_r: [[0.99, 3]]
+  ihnc_h: [0.5]
+  fhnc_hr: [[0.5, 3]]
+  itnc_k: [10]
+
+# ---- C: ours
+assurance:
+  clip: 10                      # robust z-scores clipped to [-10, 10] (paper Sec. 3.2; added 9 Dec 2026)
+  anchor: last_prompt
+  impact_target: answer_logit_mean
+  feature_selection: cumulative_importance
+  importance_mass: 0.8
+  importance_threshold: 0.00065
+  n_zones: elbow
+  elbow_k_grid: [5, 10, 20, 40, 60, 80, 100, 150, 215]
+  predictors: [rf, svm, cv]     # paper's RF and SVM + cross-validated choice of rf/svm/lr/hgb

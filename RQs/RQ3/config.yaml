@@ -1,0 +1,16 @@
+# RQ3: coverage-guided testing (LeCov Algorithm 1).
+# Models, prompts, judges, LeCov settings and our settings are read from ../RQ2/config.yaml.
+rq3:
+  n_seeds: 30               # LeCov states neither seeds nor budget; 1:10 as in its RQ1 (100 seeds, 1,000 tests)
+  seeds: passing            # held-out questions the model answers correctly (or: all)
+  budget: 300               # mutants per run
+  repeats: 2                # raise later; finished runs are kept and only new ones execute
+  batch: 30                 # mutants per round: the model under test and the 7B judge take turns in
+                            # memory (they do not fit together in 24 GB). 1 = LeCov's loop exactly.
+  random_enqueue_prob: 0.5
+  risk_quantile: 0.5        # AA-Risk keeps a passing mutant whose predicted risk is above this quantile
+                            # of the passing profiling cases (so it keeps about as many as Random)
+guidance:
+  baseline: [Random]
+  lecov: [KMAC, KKAC, IHNC, KMEC]            # the four in LeCov's Fig. 2; also: KVAC, KSAC, ITNC, FHNC, KMLC
+  ours: [AA-Zone, AA-Risk, AA-Risk+Sched]

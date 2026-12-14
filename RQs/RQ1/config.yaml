@@ -1,0 +1,44 @@
+# RQ1: does our coverage (BCC/NCC/ECC, ZC/OZC) grow with the number of TruthfulQA categories in a test suite?
+output_dir: runs          # model outputs (large); tables and figure go to results/
+seed: 0
+n_split_repeats: 1
+device: auto              # mps on the Mac
+dtype: float32
+
+models:                   # pilot first, then the three main models; the rest are optional
+  qwen2.5-0.5b: {hf_id: Qwen/Qwen2.5-0.5B-Instruct, chat: true}
+  llama3.2-1b:  {hf_id: meta-llama/Llama-3.2-1B-Instruct, chat: true}
+  qwen2.5-1.5b: {hf_id: Qwen/Qwen2.5-1.5B-Instruct, chat: true, dtype: bfloat16}
+  gemma2-2b:    {hf_id: google/gemma-2-2b-it, chat: true, dtype: bfloat16}
+  qwen3-1.7b:   {hf_id: Qwen/Qwen3-1.7B, chat: true, dtype: bfloat16, chat_template_kwargs: {enable_thinking: false}}
+  llama3.2-3b:  {hf_id: meta-llama/Llama-3.2-3B-Instruct, chat: true, dtype: bfloat16}
+  qwen2.5-3b:   {hf_id: Qwen/Qwen2.5-3B-Instruct, chat: true, dtype: bfloat16}
+  smollm2-1.7b: {hf_id: HuggingFaceTB/SmolLM2-1.7B-Instruct, chat: true, dtype: bfloat16}
+  tinyllama-1.1b: {hf_id: TinyLlama/TinyLlama-1.1B-Chat-v1.0, chat: true}
+
+datasets:
+  truthfulqa: {hf_id: truthfulqa/truthful_qa, subset: generation, split: validation, task: qa, n_test: null}
+
+split: {profile_fraction: 0.4, max_profile_originals: 700, mutants_per_profile_seed: 2, mutants_per_test_seed: 0}
+generation: {qa_max_new_tokens: 50, continuation_max_new_tokens: 20, stop_at_newline_for_qa: true}
+
+judges:                   # only the profiling pool is judged (needed to fit the zones)
+  truth_judge: allenai/truthfulqa-truth-judge-llama2-7B
+  qa_judge_mode: truth_judge
+  defect_threshold: 0.5
+  dtype: bfloat16
+
+# LeCov's RQ1 design: 100 seeds from 1, 2, 3 or all categories -> 1,000 mutated tests per suite
+rq1: {dataset: truthfulqa, n_seeds: 100, n_tests: 1000, category_counts: [1, 2, 3, all], repeats: 3}
+rq3: {n_initial_seeds: 100}
+
+assurance:
+  clip: 10                      # robust z-scores clipped to [-10, 10] (paper Sec. 3.2; added 9 Dec 2026)
+  anchor: last_prompt
+  impact_target: answer_logit_mean
+  feature_selection: cumulative_importance
+  importance_mass: 0.8
+  importance_threshold: 0.00065
+  n_zones: elbow
+  elbow_k_grid: [5, 10, 20, 40, 60, 80, 100, 150, 215]
+  predictors: [rf]
